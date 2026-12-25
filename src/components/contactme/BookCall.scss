@@ -317,13 +317,16 @@ $field-background: rgba($darkest_base, 0.6);
       border-color: $white;
     }
 
-    &:focus {
-      outline: 2px solid $highlight;
-      outline-offset: 2px;
-    }
-
     &[aria-invalid='true'] {
       border-color: $error;
+    }
+
+    // The field's own border turns pink, a second line around it is too much. After the error's
+    // color, so a field with a mistake shows the focus too
+    &:focus {
+      border-color: $highlight;
+      // Only drawn in forced colors mode, where the border can't change its color
+      outline: 2px solid transparent;
     }
   }
 
