@@ -76,6 +76,8 @@ export function ContactMe() {
             <CopyEmail email={CONTACT_EMAIL} />
           </div>
 
+          {calEvent && <BookCall open={open} event={calEvent} />}
+
           <p className='contact-elsewhere'>
             {t('contact.elsewhere', {
               linkedin: <a href={LINKEDIN_URL} rel='noopener noreferrer' target='_blank'>LinkedIn</a>,
@@ -83,8 +85,6 @@ export function ContactMe() {
               journey: <a href='/journey' target='_blank' rel='noopener noreferrer'>{t('contact.journeyLink')}</a>,
             })}
           </p>
-
-          {calEvent && <BookCall open={open} event={calEvent} />}
         </div>
 
         <div className='credits-disclaimer'>

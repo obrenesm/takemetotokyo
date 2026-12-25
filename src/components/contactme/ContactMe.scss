@@ -277,7 +277,9 @@
   }
 
   .contact-dialog .contact-elsewhere {
-    margin-top: 1.5rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba($white, 0.2);
     font-size: 0.9375rem;
     color: $light_grey;
 
@@ -396,6 +398,7 @@
     }
 
     .contact-scroll {
+      scroll-behavior: smooth;
       transition: opacity 0.6s ease;
     }
 

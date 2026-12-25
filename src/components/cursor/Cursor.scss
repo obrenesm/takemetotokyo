@@ -49,7 +49,7 @@ body {
 
 // Text fields keep the system's text cursor, to see exactly where you click, and the circle
 // steps aside
-.contact-dialog:has(input:hover) .cursor-circle {
+.contact-dialog:has(input:hover, textarea:hover) .cursor-circle {
   opacity: 0;
 }
 
