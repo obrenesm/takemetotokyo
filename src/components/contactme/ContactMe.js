@@ -88,11 +88,7 @@ export function ContactMe() {
         </div>
 
         <div className='credits-disclaimer'>
-          <p>
-            {t('contact.creditsDisclaimer', {
-              link: <a href="/credits" target="_blank">{t('contact.creditsLink')}</a>
-            })}
-          </p>
+          <p><a href='/credits' target='_blank'>{t('contact.creditsLink')}</a></p>
         </div>
       </div>
 

@@ -205,8 +205,9 @@
   }
 
   .contact-content {
-    // Centered when it fits, from the top (scrolling) when it doesn't
-    margin-block: auto;
+    // Always from the same height rather than centered, so nothing jumps while the steps to book
+    // a call open and change under the title
+    margin-block: min(8vh, 120px) auto;
     width: 100%;
     max-width: 34rem;
   }
@@ -254,9 +255,15 @@
     > a {
       @include brand-font(PPNeueMachina-InktrapMedium, 500);
       font-size: min(2rem, 6.4vw);
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.25em;
+      text-decoration: none;
+
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-decoration-thickness: 1px;
+          text-underline-offset: 0.25em;
+        }
+      }
     }
 
     .contact-copy-button {
@@ -277,9 +284,7 @@
   }
 
   .contact-dialog .contact-elsewhere {
-    margin-top: 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba($white, 0.2);
+    margin-top: 2.5rem;
     font-size: 0.9375rem;
     color: $light_grey;
 
@@ -298,13 +303,14 @@
     text-align: center;
 
     p {
-      font-size: 0.75rem;
-      font-style: oblique;
-      opacity: 0.5;
+      font-size: 0.8rem;
     }
 
     a {
+      color: $light_grey;
       text-decoration: underline;
+      text-underline-offset: 0.2em;
+      opacity: 0.7;
     }
   }
 }
@@ -312,10 +318,6 @@
 @media (min-width: 380px) {
   .contact-dialog h2 {
     font-size: 3em;
-  }
-
-  .contact-dialog .credits-disclaimer p {
-    font-size: 0.8rem;
   }
 }
 
@@ -466,17 +468,8 @@ html:lang(ja) {
     }
   }
 
-  // Japanese fonts have no italics, the browser would just slant them
-  .credits-disclaimer p {
-    font-style: normal;
-  }
-
   // "お気軽にご連絡ください" breaks only between its two words: smaller on narrow screens so each fits
   .contact-dialog h2 {
     font-size: min(3em, 8.5vw);
-  }
-
-  .credits-disclaimer a {
-    white-space: nowrap;
   }
 }

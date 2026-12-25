@@ -20,7 +20,7 @@ const EMPTY = { name: '', email: '', notes: '' }
 const FIELDS = {
   name: { type: 'text', autoComplete: 'name', required: true },
   email: { type: 'email', autoComplete: 'email', autoCapitalize: 'off', spellCheck: false, required: true },
-  notes: { multiline: true, rows: 4 },
+  notes: { multiline: true, rows: 3 },
 }
 // A Sunday, to name the days of the week from there
 const SUNDAY = new Date(2026, 0, 4)
@@ -140,11 +140,10 @@ export function BookCall({ open, event }) {
     return () => { current = false }
   }, [started, attempt, info, lengthChoice, month, username, eventTypeSlug, timeZone])
 
-  // Brings the start of the steps into view when it isn't
-  function showFromTheTop({ always = false } = {}) {
-    const section = sectionRef.current
-    const { top } = section.getBoundingClientRect()
-    if (always || top < 0) section.scrollIntoView?.({ block: 'start' })
+  // When the steps don't fit in view, they go up to the top
+  function bringIntoView() {
+    const { top, bottom } = sectionRef.current.getBoundingClientRect()
+    if (top < 0 || bottom > window.innerHeight) sectionRef.current.scrollIntoView?.({ block: 'start' })
   }
 
   // The new stage gets the focus: what was picked there before, or its first control
@@ -154,7 +153,7 @@ export function BookCall({ open, event }) {
     const root = stageRef.current
     const target = root.querySelector('[data-picked]') || root.querySelector('[data-first]') || sectionRef.current.querySelector('.call-toggle')
     target.focus({ preventScroll: true })
-    showFromTheTop()
+    bringIntoView()
   }, [stage])
 
   function goTo(next) {
@@ -226,6 +225,9 @@ export function BookCall({ open, event }) {
       return number > 0 && number <= total ? new Date(first.getFullYear(), first.getMonth(), number) : null
     })
 
+    // This month starts at this week: the ones before have nothing to pick
+    const past = month === 0 ? Math.floor((blanks + new Date().getDate() - 1) / 7) * 7 : 0
+
     return (
       <>
         {info?.choice && (
@@ -241,10 +243,10 @@ export function BookCall({ open, event }) {
         <div className='call-month'>
           <p aria-live='polite'>{format(first, { month: 'long', year: 'numeric' })}</p>
           {/* aria-disabled instead of disabled: a disabled button would drop the focus */}
-          <button type='button' className='call-chip' aria-label={t('contact.call.previousMonth')} aria-disabled={month === 0 || undefined} onClick={() => month > 0 && setMonth(month - 1)}>
+          <button type='button' className='call-arrow' aria-label={t('contact.call.previousMonth')} aria-disabled={month === 0 || undefined} onClick={() => month > 0 && setMonth(month - 1)}>
             <Arrow back />
           </button>
-          <button type='button' className='call-chip' aria-label={t('contact.call.nextMonth')} aria-disabled={month === MONTHS_AHEAD || undefined} onClick={() => month < MONTHS_AHEAD && setMonth(month + 1)}>
+          <button type='button' className='call-arrow' aria-label={t('contact.call.nextMonth')} aria-disabled={month === MONTHS_AHEAD || undefined} onClick={() => month < MONTHS_AHEAD && setMonth(month + 1)}>
             <Arrow />
           </button>
         </div>
@@ -255,7 +257,7 @@ export function BookCall({ open, event }) {
               {format(new Date(SUNDAY.getFullYear(), 0, SUNDAY.getDate() + index), { weekday: 'short' })}
             </span>
           ))}
-          {cells.map((date, index) => {
+          {cells.slice(past).map((date, index) => {
             const key = date && dayKey(date)
             return (
               <div key={index} className='call-day'>
@@ -289,12 +291,17 @@ export function BookCall({ open, event }) {
       ['morning', times.filter((start) => hour(start) < 12)],
       ['afternoon', times.filter((start) => hour(start) >= 12)],
     ].filter(([, list]) => list.length)
+    const city = timeZone.split('/').pop().replace(/_/g, ' ')
 
     return (
       <>
-        {parts.map(([part, list]) => (
+        {parts.map(([part, list], index) => (
           <React.Fragment key={part}>
-            <p className='call-part' aria-hidden='true'>{t(`contact.call.${part}`)}</p>
+            <p className='call-part'>
+              <span aria-hidden='true'>{t(`contact.call.${part}`)}</span>
+              {/* Once, on the first line */}
+              {index === 0 && <span>{t('contact.call.timeZone', { city })}</span>}
+            </p>
             <div className='call-times' role='group' aria-label={t(`contact.call.${part}`)}>
               {list.map((start) => (
                 <button
@@ -311,7 +318,6 @@ export function BookCall({ open, event }) {
             </div>
           </React.Fragment>
         ))}
-        <p className='call-note'>{t('contact.call.timeZone', { city: timeZone.split('/').pop().replace(/_/g, ' ') })}</p>
       </>
     )
   }
@@ -390,7 +396,7 @@ export function BookCall({ open, event }) {
                 onClick={() => !booking && goTo(name)}
               >
                 <span>{label}</span>
-                <strong>{value || '–'}</strong>
+                {value && <strong>{value}</strong>}
               </button>
             </li>
           )
@@ -399,10 +405,12 @@ export function BookCall({ open, event }) {
     )
   }
 
+  const nothingFree = stage === 'day' && slots && !Object.keys(slots).length
+
   function status() {
     if (stage !== 'day' || loadFailed) return null
     if (!slots) return t('contact.call.loading')
-    return t(Object.keys(slots).length ? 'contact.call.pickDay' : 'contact.call.nothingFree')
+    return t(nothingFree ? 'contact.call.nothingFree' : 'contact.call.pickDay')
   }
 
   const stages = { day: renderDay, time: renderTime, details: renderDetails, done: renderDone }
@@ -417,23 +425,20 @@ export function BookCall({ open, event }) {
         </button>
       </h3>
 
-      {/* Once it has grown to its full height, the steps go to the top if they don't fit below */}
       <div
         id='call-panel'
         className='call-panel'
         hidden={!expanded}
-        onAnimationEnd={({ target, currentTarget }) => {
-          if (target !== currentTarget) return
-          const { bottom } = currentTarget.getBoundingClientRect()
-          if (bottom > window.innerHeight) showFromTheTop({ always: true })
-        }}
+        // Once it has grown to its full height
+        onAnimationEnd={({ target, currentTarget }) => target === currentTarget && bringIntoView()}
       >
         {started && (
           <div className='call-steps'>
             <div className={`call-stage call-stage-${stage}`} key={stage} ref={stageRef}>{stages[stage]()}</div>
 
-            {/* Always in the page, so screen readers announce what shows up in them */}
-            <p className='call-note' role='status'>{status()}</p>
+            {/* Always in the page, so screen readers announce what shows up in them. Only an empty
+                month needs its text on screen: the calendar already shows the rest */}
+            <p className={nothingFree ? 'call-note' : 'call-unseen'} role='status'>{status()}</p>
             <div role='alert'>
               {(alert || showLoadFailed) && (
                 <div className='call-alert'>

@@ -78,7 +78,7 @@ export const translations = {
         change: 'Change',
         name: 'Your name',
         email: 'Your email',
-        notes: 'What would you like to talk about? (optional)',
+        notes: "What's it about? (optional)",
         submit: 'Book the call',
         booking: 'Booking…',
         errors: {
@@ -100,10 +100,9 @@ export const translations = {
           another: 'Book another',
         },
       },
-      // At the bottom of the dialog, {link} says creditsLink and opens /credits. The link text has
+      // At the bottom of the dialog, opens /credits (the authors, the license and what I changed). It has
       // to say where it goes on its own: "click here" fails Lighthouse's descriptive link text check
-      creditsDisclaimer: 'I used and modified assets under a creative commons license. If you want to check the authors, or just see what I modified, have a look at the {link}.',
-      creditsLink: 'credits for the 3D models',
+      creditsLink: '3D model credits',
     },
     credits: {
       title: 'Credits',
@@ -359,7 +358,7 @@ export const translations = {
         pickDay: '日付を選んでください。',
         loading: '空き時間を読み込み中…',
         nothingFree: '今月の空きはもうありません。',
-        timeZone: '時刻は{city}時間です',
+        timeZone: '{city}時間',
         loadFailed: '空き時間を読み込めませんでした。',
         retry: 'もう一度試す',
         calLink: 'Cal.comで予約する',
@@ -390,8 +389,7 @@ export const translations = {
           another: '別の通話を予約',
         },
       },
-      creditsDisclaimer: 'このサイトでは、クリエイティブ・コモンズ・ライセンスの素材を使用・改変しています。作者や変更内容は、{link}でご覧いただけます。',
-      creditsLink: '3Dモデルのクレジットページ',
+      creditsLink: '3Dモデルのクレジット',
     },
     credits: {
       title: 'クレジット',

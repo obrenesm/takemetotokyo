@@ -14,7 +14,7 @@ $field-background: rgba($darkest_base, 0.6);
 
 .call {
   margin-top: 1.25rem;
-  // Clear of the fade at the top of the dialog when it's scrolled to, and without the e-mail's underline
+  // Clear of the fade at the top of the dialog when it's scrolled to, and without the e-mail over it
   scroll-margin-top: 14px;
 
   h3 {
@@ -64,7 +64,7 @@ $field-background: rgba($darkest_base, 0.6);
   }
 }
 
-// The button that opens the steps: a link as big as the e-mail over it (see ContactMe.scss)
+// The button that opens the steps, as big as the e-mail over it (see ContactMe.scss)
 .call .call-toggle {
   display: inline-flex;
   align-items: center;
@@ -77,10 +77,12 @@ $field-background: rgba($darkest_base, 0.6);
   border: none;
   border-radius: 2px;
 
-  span {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
+  @media (hover: hover) {
+    &:hover span {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+    }
   }
 
   // Points down, and up while the steps are open
@@ -97,7 +99,7 @@ $field-background: rgba($darkest_base, 0.6);
   }
 }
 
-// Grows from nothing, so the dialog (centered) makes room little by little. Always animated, even if
+// Grows from nothing, so what's under it makes room little by little. Always animated, even if
 // for an instant: BookCall.js waits for the end to scroll
 @keyframes callOpen {
   from {
@@ -129,125 +131,119 @@ $field-background: rgba($darkest_base, 0.6);
   padding-top: 1.5rem;
 }
 
-// About as tall in every stage, so the dialog (centered) doesn't jump between them
-.call-stage {
-  min-height: 24rem;
+.call-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.call-stage-done {
-  min-height: 0;
-}
-
-.call-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 0.9em;
-  font-size: 0.9375rem;
-  text-decoration: none;
-  background-color: transparent;
-  border: 1px solid rgba($white, 0.45);
+// What can be picked is a soft shape without an outline, pink once it's picked or pointed at
+@mixin pickable {
+  background-color: rgba($white, 0.12);
+  border: none;
   border-radius: 7px;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease;
 
   &[aria-pressed='true'],
   &[data-picked] {
     background-color: $button;
-    border-color: $button;
-  }
-
-  &[aria-disabled='true'] {
-    opacity: 0.35;
-    cursor: default;
   }
 
   @media (hover: hover) {
-    &:hover:not([aria-disabled='true']) {
+    &:hover:not(:disabled) {
       background-color: $button;
-      border-color: $button;
     }
   }
+}
+
+.call-chip {
+  @include pickable;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1em;
+  font-size: 0.9375rem;
+  text-decoration: none;
 }
 
 // DAY
 
 .call-lengths {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 7px;
-  margin-bottom: 1rem;
+  display: flex;
+  gap: 6px;
+  margin-bottom: 1.25rem;
 }
 
 .call-month {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 0.9rem;
-
-  .call-chip {
-    width: 46px;
-    padding: 0;
-  }
+  margin-bottom: 0.5rem;
 }
 
 .contact-dialog .call-month p {
   @include brand-font(PPNeueMachina-InktrapMedium, 500);
   flex: 1;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   line-height: 1.2;
   color: $white;
+}
+
+.call .call-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  transition: background-color 0.2s ease;
+
+  &[aria-disabled='true'] {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    &:hover:not([aria-disabled='true']) {
+      background-color: rgba($white, 0.12);
+    }
+  }
 }
 
 .call-calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-left: 1px solid $line;
+  gap: 6px;
 }
 
 .call-weekday {
-  margin-left: -1px;
-  padding: 0 0 8px 6px;
+  padding-bottom: 2px;
   font-size: 0.75rem;
-  line-height: 1;
+  line-height: 1.2;
+  text-align: center;
   color: $light_grey;
-  border-bottom: 1px solid $line;
 }
 
 .call-day {
-  height: 48px;
-  padding: 3px;
-  border: solid $line;
-  border-width: 0 1px 1px 0;
+  height: 44px;
 
   button {
+    @include pickable;
     display: block;
     width: 100%;
     height: 100%;
     padding: 0;
     font-size: 1rem;
-    background-color: rgba($highlight, 0.22);
-    border: 1px solid rgba($highlight, 0.7);
-    border-radius: 7px;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-
-    &[data-picked] {
-      background-color: $button;
-      border-color: $button;
-    }
 
     &:disabled {
-      background-color: transparent;
-      border-color: transparent;
-      opacity: 0.45;
-    }
-
-    @media (hover: hover) {
-      &:hover:not(:disabled) {
-        background-color: $button;
-        border-color: $button;
-      }
+      background: none;
+      opacity: 0.4;
     }
   }
 }
@@ -255,6 +251,9 @@ $field-background: rgba($darkest_base, 0.6);
 // TIME
 
 .contact-dialog .call-part {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
   margin-bottom: 8px;
   font-size: 0.8125rem;
   line-height: 1.2;
@@ -263,25 +262,20 @@ $field-background: rgba($darkest_base, 0.6);
 .call-times {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 7px;
-  margin-bottom: 18px;
+  gap: 6px;
 
   .call-chip {
     padding: 0;
   }
-}
 
-.contact-dialog .call-note {
-  margin-top: 0.9rem;
-  font-size: 0.875rem;
-
-  &:empty {
-    display: none;
+  + .call-part {
+    margin-top: 1.25rem;
   }
 }
 
-.contact-dialog .call-times + .call-note {
-  margin-top: 0;
+.contact-dialog .call-note {
+  margin-top: 1rem;
+  font-size: 0.875rem;
 }
 
 // DETAILS
@@ -395,7 +389,7 @@ $field-background: rgba($darkest_base, 0.6);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
-  margin: 1.25rem 0 0;
+  margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
 
@@ -457,7 +451,7 @@ $field-background: rgba($darkest_base, 0.6);
   }
 
   strong {
-    margin-top: 4px;
+    margin-top: 2px;
     font-weight: inherit;
     font-size: 1rem;
     line-height: 1.4;

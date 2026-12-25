@@ -271,7 +271,7 @@ test('books the call and offers to change it or book another', async () => {
     const dialog = await openContact()
     pickNoon(dialog)
     fillIn(dialog)
-    userEvent.type(within(dialog).getByLabelText(/^What would you like/), 'A site')
+    userEvent.type(within(dialog).getByLabelText(/^What's it about/), 'A site')
 
     book(dialog)
 
@@ -456,5 +456,5 @@ test('a link opens the journey timeline in a new tab', async () => {
 
 test('the credits link says where it goes instead of "click here"', async () => {
   const dialog = await openContact()
-  expect(within(dialog).getByRole('link', { name: 'credits for the 3D models' })).toHaveAttribute('href', '/credits')
+  expect(within(dialog).getByRole('link', { name: '3D model credits' })).toHaveAttribute('href', '/credits')
 })
