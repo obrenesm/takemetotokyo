@@ -106,7 +106,10 @@ export const translations = {
     },
     credits: {
       title: 'Credits',
-      intro: 'I used and modified this two 3D files under the Attribution-NonCommercial 4.0 International license',
+      intro: 'I used and modified these two 3D files, shared by their authors under Creative Commons licenses',
+      // Over the model while it shows the original, and what the text that shows it says to screen readers
+      original: 'Original',
+      showOriginal: 'Shows the original model',
       airplane: {
         name: 'Airplane',
         author: 'by mizda3d',
@@ -393,7 +396,9 @@ export const translations = {
     },
     credits: {
       title: 'クレジット',
-      intro: '以下の2つの3Dモデルを、クリエイティブ・コモンズ 表示 - 非営利 4.0 国際 ライセンス（CC BY-NC 4.0）のもとで使用・改変しています。',
+      intro: '作者がクリエイティブ・コモンズ・ライセンスで公開している、以下の2つの3Dモデルを使用・改変しています。',
+      original: 'オリジナル',
+      showOriginal: '元のモデルを表示します',
       airplane: {
         name: '飛行機',
         author: '制作：mizda3d',

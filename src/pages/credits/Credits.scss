@@ -84,6 +84,65 @@
         font-size: 3em;
         margin-bottom: 0;
       }
+
+      .license {
+        display: block;
+        width: fit-content;
+        margin-top: 0.5em;
+        font-size: 0.8em;
+      }
+
+      .left .license {
+        margin-left: auto;
+      }
+
+      // Pointing at what I changed shows the original model
+      .changes {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        line-height: inherit;
+        text-align: inherit;
+        cursor: inherit;
+        text-decoration: underline dotted $highlight 2px;
+        text-underline-offset: 0.3em;
+
+        &[aria-pressed='true'] {
+          text-decoration-style: solid;
+        }
+
+        &:focus-visible {
+          outline: 2px solid $highlight;
+          outline-offset: 6px;
+        }
+      }
+
+      // Next to the model: over the airplane, whose original animation goes down, and under the planet.
+      // The canvas scales with the height of the window, so the models are always at
+      // the same distance from the center in vh
+      .original-label {
+        position: absolute;
+        z-index: 2;
+        transform: translateX(-50%);
+        padding: 0.35em 0.9em;
+        border-radius: 2em;
+        background: $highlight;
+        color: $white;
+        font-size: 0.9em;
+        pointer-events: none;
+
+        &.of-airplane {
+          top: 32vh;
+          left: calc(50% - 13vh);
+        }
+
+        &.of-planet {
+          top: 75vh;
+          left: calc(50% + 13vh);
+        }
+      }
     }
   }
 }
