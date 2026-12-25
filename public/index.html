@@ -21,12 +21,11 @@
     -->
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
     <!--
-      Cloudflare Turnstile and the contact Worker are only reached once someone opens the contact
-      form and sends it: just their DNS lookup now. A preconnect would sit idle (Chrome drops an
-      unused connection after about 10 seconds) and Lighthouse flags it as "Unused preconnect".
+      Cal.com is only reached once someone opens the contact dialog: just its DNS lookup now. A
+      preconnect would sit idle (Chrome drops an unused connection after about 10 seconds) and
+      Lighthouse flags it as "Unused preconnect".
     -->
-    <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
-    <link rel="dns-prefetch" href="%REACT_APP_CONTACT_ENDPOINT%" />
+    <link rel="dns-prefetch" href="https://api.cal.com" />
     <meta
       name="description"
       content="Follow me on this jorney"

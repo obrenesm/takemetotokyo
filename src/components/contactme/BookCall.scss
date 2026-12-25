@@ -1,0 +1,497 @@
+@import './../../utils/scss/animations.scss';
+@import './../../utils/scss/colors.scss';
+@import './../../utils/scss/typography.scss';
+
+// BOOK A CALL: one stage at a time (day, time, details) and, under it, the summary that fills in
+
+// On the dialog's backdrop: 7:1 (5.4:1 even on plain $base)
+$error: #ff7a9a;
+// A hair darker than $highlight so white text on it passes 4.5:1 ($highlight gives 4.2:1)
+$button: #e31d54;
+$button-hover: #c41649;
+$line: rgba($white, 0.2);
+$field-background: rgba($darkest_base, 0.6);
+
+.call {
+  margin-top: 1.25rem;
+  // Clear of the fade at the top of the dialog when it's scrolled to, and without the e-mail over it
+  scroll-margin-top: 14px;
+
+  h3 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  h4 {
+    @include brand-font(PPNeueMachina-InktrapMedium, 500);
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: $white;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  button,
+  .call-chip {
+    @include brand-font(PPNeueMachina-InktrapMedium, 500);
+    color: $white;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $white;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  p {
+    color: $light_grey;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// The button that opens the steps, as big as the e-mail over it (see ContactMe.scss)
+.call .call-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0;
+  font-size: min(2rem, 6.4vw);
+  line-height: 1.4;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 2px;
+
+  @media (hover: hover) {
+    &:hover span {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  // Points down, and up while the steps are open
+  svg {
+    flex: none;
+    width: 0.75em;
+    height: 0.75em;
+    transform: rotate(90deg);
+    transition: transform 0.4s ease;
+  }
+
+  &[aria-expanded='true'] svg {
+    transform: rotate(-90deg);
+  }
+}
+
+// Grows from nothing, so what's under it makes room little by little. Always animated, even if
+// for an instant: BookCall.js waits for the end to scroll
+@keyframes callOpen {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes callClip {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+
+.call-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: callOpen 1ms;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.call-steps {
+  min-width: 0;
+  min-height: 0;
+  padding-top: 1.5rem;
+}
+
+.call-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// What can be picked is a soft shape without an outline, pink once it's picked or pointed at
+@mixin pickable {
+  background-color: rgba($white, 0.12);
+  border: none;
+  border-radius: 7px;
+  transition: background-color 0.2s ease;
+
+  &[aria-pressed='true'],
+  &[data-picked] {
+    background-color: $button;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: $button;
+    }
+  }
+}
+
+.call-chip {
+  @include pickable;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1em;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+// DAY
+
+.call-lengths {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 1.25rem;
+}
+
+.call-month {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.contact-dialog .call-month p {
+  @include brand-font(PPNeueMachina-InktrapMedium, 500);
+  flex: 1;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  color: $white;
+}
+
+.call .call-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  transition: background-color 0.2s ease;
+
+  &[aria-disabled='true'] {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    &:hover:not([aria-disabled='true']) {
+      background-color: rgba($white, 0.12);
+    }
+  }
+}
+
+.call-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.call-weekday {
+  padding-bottom: 2px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+  color: $light_grey;
+}
+
+.call-day {
+  height: 44px;
+
+  button {
+    @include pickable;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    font-size: 1rem;
+
+    &:disabled {
+      background: none;
+      opacity: 0.4;
+    }
+  }
+}
+
+// TIME
+
+.contact-dialog .call-part {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.call-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+
+  .call-chip {
+    padding: 0;
+  }
+
+  + .call-part {
+    margin-top: 1.25rem;
+  }
+}
+
+.contact-dialog .call-note {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+// DETAILS
+
+.call-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.call-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  label {
+    @include brand-font(PPNeueMachina-InktrapMedium, 500);
+    font-size: 1rem;
+    color: $white;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    margin: 0;
+    padding: 0.65em 0.8em;
+    // Latin letters in the brand font and Japanese in a Japanese one, whatever the site's language
+    font-family: PPNeueMachina-InktrapLight, $font-ja;
+    // 16px: iOS doesn't zoom in when the field gets the focus
+    font-size: 1rem;
+    line-height: 1.4;
+    color: $white;
+    background-color: $field-background;
+    border: 1px solid rgba($white, 0.6);
+    border-radius: 7px;
+    cursor: text;
+
+    &:hover {
+      border-color: $white;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: $error;
+    }
+
+    // The field's own border turns pink, a second line around it is too much. After the error's
+    // color, so a field with a mistake shows the focus too
+    &:focus {
+      border-color: $highlight;
+      // Only drawn in forced colors mode, where the border can't change its color
+      outline: 2px solid transparent;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.contact-dialog .call-error {
+  color: $error;
+  font-size: 0.875rem;
+}
+
+// DONE
+
+.call-after {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 1.25rem;
+}
+
+.call-email {
+  color: $white;
+  overflow-wrap: anywhere;
+}
+
+// UNDER THE STAGES
+
+.call-alert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.25em;
+  margin-top: 1rem;
+  padding: 0.75em 1em;
+  border-left: 3px solid $error;
+  background-color: rgba($error, 0.12);
+  font-size: 0.9375rem;
+
+  p {
+    flex: 1 0 100%;
+  }
+
+  a,
+  button {
+    @include brand-font(PPNeueMachina-InktrapMedium, 500);
+    padding: 0.25em 0;
+    font-size: inherit;
+    background: transparent;
+    border: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.contact-dialog .call-alert p {
+  color: $white;
+  font-size: inherit;
+}
+
+// The line over each stage fills in as you get to it
+.call-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 11px 0 4px;
+    text-align: left;
+    background: none;
+    border: 0;
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background-color: $line;
+    }
+
+    &::after {
+      background-color: $highlight;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s cubic-bezier(0.6, 0, 0.1, 1);
+    }
+
+    &.reached {
+      opacity: 1;
+
+      &::after {
+        transform: none;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) strong {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+      }
+    }
+  }
+
+  span,
+  strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: $light_grey;
+  }
+
+  strong {
+    margin-top: 2px;
+    font-weight: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+}
+
+.call .call-submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  background-color: $button;
+  border: none;
+  border-radius: 7px;
+  transition: background-color 0.3s ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: $button-hover;
+    }
+  }
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .call-panel {
+    animation: callOpen 0.45s ease-out;
+  }
+
+  .call-steps {
+    animation: callClip 0.45s;
+  }
+
+  .call-stage {
+    animation: fadeIn 0.35s ease-out;
+  }
+}

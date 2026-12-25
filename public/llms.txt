@@ -18,17 +18,18 @@ Highlights of the timeline, newest first:
 
 ## Pages
 
-- [Home](https://take-me.jp/): A 3D story in three scenes, with an airplane flying around a planet: who I am, my career so far, and why Japan. Scroll, swipe or use the arrow keys to move between scenes. The "Contact Me" button opens a contact form.
+- [Home](https://take-me.jp/): A 3D story in three scenes, with an airplane flying around a planet: who I am, my career so far, and why Japan. Scroll, swipe or use the arrow keys to move between scenes. The "Contact Me" button shows my email and lets you book a video call.
 - [Journey](https://take-me.jp/journey): The full timeline of work, studies, volunteering and cycling, newest first, with a route map of the Japan bike tour. The `show` parameter filters it by a comma-separated list of categories (work, volunteering, studies, cycling), for example `/journey?show=work`.
 - [Credits](https://take-me.jp/credits): Authors of the two 3D models the site uses, their license (CC BY-NC 4.0) and what I changed in them.
 
 ## Contact
 
 - [Email](mailto:oscar@take-me.jp): oscar@take-me.jp, the most direct way to reach me.
+- [Book a call](https://cal.com/brenes/meeting): A video call at a time that suits you.
 - [LinkedIn](https://www.linkedin.com/in/obrenesm): Professional profile.
 
 ## Optional
 
-- [Source code](https://github.com/obrenesm/takemetotokyo): The site itself: React, React Three Fiber and GSAP, plus a Cloudflare Worker for the contact form.
+- [Source code](https://github.com/obrenesm/takemetotokyo): The site itself: React, React Three Fiber and GSAP.
 - [Airplane 3D model](https://skfb.ly/o7IGr): By mizda3d on Sketchfab, CC BY-NC 4.0.
 - [Planet Earth 3D model](https://skfb.ly/6YERJ): By BamPistache on Sketchfab, CC BY-NC 4.0.

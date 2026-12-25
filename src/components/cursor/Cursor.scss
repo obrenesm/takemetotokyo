@@ -48,8 +48,8 @@ body {
 }
 
 // Text fields keep the system's text cursor, to see exactly where you click, and the circle
-// steps aside. So does it over the Turnstile widget (an iframe, the mouse moves there unseen)
-.contact-dialog:has(input:hover, textarea:hover, .contact-turnstile:hover) .cursor-circle {
+// steps aside
+.contact-dialog:has(input:hover, textarea:hover) .cursor-circle {
   opacity: 0;
 }
 
