@@ -18,7 +18,7 @@ Highlights of the timeline, newest first:
 
 ## Pages
 
-- [Home](https://take-me.jp/): A 3D story in three scenes, with an airplane flying around a planet: who I am, my career so far, and why Japan. Scroll, swipe or use the arrow keys to move between scenes. The "Contact Me" button shows my email and lets you book a 30-minute video call.
+- [Home](https://take-me.jp/): A 3D story in three scenes, with an airplane flying around a planet: who I am, my career so far, and why Japan. Scroll, swipe or use the arrow keys to move between scenes. The "Contact Me" button shows my email and lets you book a video call.
 - [Journey](https://take-me.jp/journey): The full timeline of work, studies, volunteering and cycling, newest first, with a route map of the Japan bike tour. The `show` parameter filters it by a comma-separated list of categories (work, volunteering, studies, cycling), for example `/journey?show=work`.
 - [Credits](https://take-me.jp/credits): Authors of the two 3D models the site uses, their license (CC BY-NC 4.0) and what I changed in them.
 
