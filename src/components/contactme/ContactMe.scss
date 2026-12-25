@@ -2,14 +2,6 @@
 @import './../../utils/scss/colors.scss';
 @import './../../utils/scss/typography.scss';
 
-// On the dialog's backdrop: 7:1 (5.4:1 even on plain $base)
-$error: #ff7a9a;
-// A hair darker than $highlight so white text on it passes 4.5:1 ($highlight gives 4.2:1)
-$button: #e31d54;
-$button-hover: #c41649;
-$field-border: rgba($white, 0.6);
-$field-background: rgba($darkest_base, 0.6);
-
 // THE CONTACT BUTTON AND THE DIALOG'S CLOSE BUTTON
 // The same look in the same spot: "Contact Me" next to an arrow that turns into an X. The contact
 // button can't close the dialog (everything outside a modal dialog is inert and drawn under it), so
@@ -249,202 +241,50 @@ $field-background: rgba($darkest_base, 0.6);
     }
   }
 
-  // Without the form (no endpoint or Turnstile key in the build): e-mail and LinkedIn, big
-  .contact-links {
-    a {
-      position: relative;
-      display: block;
-      width: fit-content;
-      padding: 10px 0;
-      font-size: 1.2em;
-      font-weight: 500;
-      text-decoration: none;
-      transition: transform 0.4s ease-in-out;
-    }
-
-    .external {
-      margin-top: 45px;
-      font-size: 0.8em;
-    }
-
-    @media (hover: hover) {
-      .mail:hover {
-        transform: translate(5px, 0px);
-      }
-
-      .external:hover {
-        transform: translate(0px, -2px);
-      }
-    }
-  }
-
-  // THE FORM
-
-  .contact-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .contact-dialog .contact-form-intro {
+  .contact-dialog .contact-intro {
     color: $light_grey;
   }
 
-  .contact-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+  // The main way to get in touch, as big as the narrowest phones allow. Together on one line, so the
+  // copy button (styled in CopyEmail.scss) never ends up alone on the next one
+  .contact-email {
+    margin-top: 1.5rem;
+    white-space: nowrap;
 
-    label {
+    > a {
       @include brand-font(PPNeueMachina-InktrapMedium, 500);
-      font-size: 1rem;
-      color: $white;
-    }
-
-    input,
-    textarea {
-      width: 100%;
-      margin: 0;
-      padding: 0.65em 0.8em;
-      // Latin letters in the brand font and Japanese in a Japanese one, whatever the site's language
-      font-family: PPNeueMachina-InktrapLight, $font-ja;
-      // 16px: iOS doesn't zoom in when the field gets the focus
-      font-size: 1rem;
-      line-height: 1.4;
-      color: $white;
-      background-color: $field-background;
-      border: 1px solid $field-border;
-      border-radius: 4px;
-      cursor: text;
-      transition: border-color 0.2s ease;
-
-      &:hover {
-        border-color: $white;
-      }
-
-      &:focus {
-        outline: 2px solid $highlight;
-        outline-offset: 2px;
-        border-color: $white;
-      }
-
-      &[aria-invalid='true'] {
-        border-color: $error;
-      }
-    }
-
-    textarea {
-      min-height: 9em;
-      resize: vertical;
-    }
-  }
-
-  .contact-dialog .contact-error {
-    color: $error;
-    font-size: 0.875rem;
-  }
-
-  // Normal size is 65px tall: the space is kept while the script loads
-  .contact-turnstile {
-    min-height: 65px;
-  }
-
-  .contact-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .contact-dialog .contact-alert p {
-    margin-bottom: 1rem;
-    padding: 0.75em 1em;
-    border-left: 3px solid $error;
-    background-color: rgba($error, 0.12);
-    font-size: 0.9375rem;
-
-    a {
+      font-size: min(2rem, 6.4vw);
       text-decoration: underline;
-      overflow-wrap: anywhere;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
     }
-  }
 
-  .contact-submit {
-    @include brand-font(PPNeueMachina-InktrapMedium, 500);
-    font-size: 1rem;
-    color: $white;
-    background-color: $button;
-    border: none;
-    border-radius: 4px;
-    padding: 0.85em 1.6em;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+    .contact-copy-button {
+      width: 44px;
+      height: 44px;
+      margin: -10px 0;
 
-    @media (hover: hover) {
-      &:hover {
-        background-color: $button-hover;
+      svg {
+        width: 20px;
+        height: 20px;
       }
     }
 
-    &:focus-visible {
-      outline: 2px solid $white;
-      outline-offset: 3px;
+    .contact-copy-result {
+      left: 50%;
+      bottom: calc(100% + 14px);
     }
-
-    &[aria-disabled='true'] {
-      cursor: progress;
-    }
-  }
-
-  // Sent
-
-  .contact-sent-title {
-    @include brand-font(PPNeueMachina-InktrapMedium, 500);
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    margin: 0 0 0.5rem;
-    font-size: 1.5rem;
-    color: $white;
-
-    &:focus {
-      outline: none;
-    }
-
-    svg {
-      flex: none;
-      fill: none;
-      stroke: $highlight;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-  }
-
-  .contact-dialog .contact-sent-text p {
-    font-size: 1.1rem;
-    color: $light_grey;
-  }
-
-  .contact-sent-email {
-    color: $white;
-    overflow-wrap: anywhere;
   }
 
   .contact-dialog .contact-elsewhere {
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
     font-size: 0.9375rem;
     color: $light_grey;
 
     a {
       text-decoration: underline;
       text-underline-offset: 0.2em;
-      overflow-wrap: anywhere;
     }
-  }
-
-  // The e-mail and its copy button (styled in CopyEmail.scss)
-  .contact-email {
-    white-space: nowrap;
   }
 
   // Centered under the content, in a column as wide as it
@@ -472,17 +312,6 @@ $field-background: rgba($darkest_base, 0.6);
     font-size: 3em;
   }
 
-  .contact-links {
-    a {
-      font-size: 1.5em;
-    }
-
-    .external {
-      margin-top: 60px;
-      font-size: 1em;
-    }
-  }
-
   .contact-dialog .credits-disclaimer p {
     font-size: 0.8rem;
   }
@@ -491,10 +320,6 @@ $field-background: rgba($darkest_base, 0.6);
 @media (min-width: 768px) {
   .contact-content {
     margin-inline: auto;
-  }
-
-  .contact-links .external {
-    display: inline-block;
   }
 
   .credits-disclaimer {

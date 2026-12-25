@@ -1,5 +1,8 @@
 # Contact form endpoint
 
+> **Not in use.** The site no longer has a contact form (the contact dialog shows the e-mail and books
+> calls through Cal.com), so nothing calls this Worker anymore.
+
 A Cloudflare Worker that receives the site's contact form (`src/components/contactme/ContactForm.js`):
 it checks the fields, asks Cloudflare whether the Turnstile token is good, and e-mails the message
 through Resend, from `contact@mail.take-me.jp`, with the visitor in `Reply-To` so answering is just

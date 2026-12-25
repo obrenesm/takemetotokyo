@@ -1,0 +1,274 @@
+@import './../../utils/scss/colors.scss';
+@import './../../utils/scss/typography.scss';
+
+// BOOK A CALL: the days and times in the contact dialog, and the two fields to book one
+
+// On the dialog's backdrop: 7:1 (5.4:1 even on plain $base)
+$error: #ff7a9a;
+// A hair darker than $highlight so white text on it passes 4.5:1 ($highlight gives 4.2:1)
+$button: #e31d54;
+$button-hover: #c41649;
+$border: rgba($white, 0.35);
+$background: rgba($darkest_base, 0.6);
+
+.call {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba($white, 0.2);
+
+  h3 {
+    @include brand-font(PPNeueMachina-InktrapMedium, 500);
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+    color: $white;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  button {
+    @include brand-font(PPNeueMachina-InktrapMedium, 500);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  p {
+    color: $light_grey;
+  }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.call-week {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1rem 0 0.5rem;
+}
+
+.call .call-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: $white;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.call-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  transition: opacity 0.2s ease;
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+.call-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  margin-top: 0.75rem;
+}
+
+.call .call-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  min-height: 44px;
+  padding: 0.4em 0;
+  font-size: 0.9375rem;
+  color: $white;
+  background-color: $background;
+  border: 1px solid $border;
+  border-radius: 4px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: $white;
+    }
+  }
+
+  &[aria-pressed='true'] {
+    background-color: $button;
+    border-color: $button;
+  }
+
+  &:disabled {
+    color: rgba($white, 0.4);
+    background-color: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+}
+
+.call-weekday {
+  font-size: 0.75rem;
+}
+
+.contact-dialog .call-note {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.call .call-link {
+  padding: 0.35em 0;
+  font-size: 0.9375rem;
+  color: $white;
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.call-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.call-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85em 1em;
+  background-color: $background;
+  border-left: 3px solid $highlight;
+
+  p:focus {
+    outline: none;
+  }
+
+  strong {
+    @include brand-font(PPNeueMachina-InktrapMedium, 500);
+    color: $white;
+  }
+
+  .call-note {
+    margin-top: 0.2rem;
+  }
+
+  .call-link {
+    flex: none;
+    padding: 0;
+    line-height: 1.6;
+  }
+}
+
+.call-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  label {
+    @include brand-font(PPNeueMachina-InktrapMedium, 500);
+    font-size: 1rem;
+    color: $white;
+  }
+
+  input {
+    width: 100%;
+    margin: 0;
+    padding: 0.65em 0.8em;
+    // Latin letters in the brand font and Japanese in a Japanese one, whatever the site's language
+    font-family: PPNeueMachina-InktrapLight, $font-ja;
+    // 16px: iOS doesn't zoom in when the field gets the focus
+    font-size: 1rem;
+    line-height: 1.4;
+    color: $white;
+    background-color: $background;
+    border: 1px solid rgba($white, 0.6);
+    border-radius: 4px;
+    cursor: text;
+
+    &:hover {
+      border-color: $white;
+    }
+
+    &:focus {
+      outline: 2px solid $highlight;
+      outline-offset: 2px;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: $error;
+    }
+  }
+}
+
+.contact-dialog .call-error {
+  color: $error;
+  font-size: 0.875rem;
+}
+
+.contact-dialog .call-alert {
+  margin-top: 1rem;
+  padding: 0.75em 1em;
+  border-left: 3px solid $error;
+  background-color: rgba($error, 0.12);
+  font-size: 0.9375rem;
+  color: $white;
+}
+
+.call .call-submit {
+  align-self: flex-start;
+  padding: 0.85em 1.6em;
+  font-size: 1rem;
+  color: $white;
+  background-color: $button;
+  border: none;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: $button-hover;
+    }
+  }
+
+  &:focus-visible {
+    outline-color: $white;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+.call-email {
+  color: $white;
+  overflow-wrap: anywhere;
+}

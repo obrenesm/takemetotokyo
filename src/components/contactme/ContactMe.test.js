@@ -4,8 +4,28 @@ import { Nav } from '../Nav'
 import { Content } from '../Content'
 import { ContactContext, useContactState } from '../../providers/contextProvider'
 import { LanguageProvider } from '../../providers/languageProvider'
+import { dayKey, getDays } from '../../utils/calBooking'
 
-const ENDPOINT = 'https://contact.test/'
+// Noon and half past, on the visitor's tomorrow
+const tomorrow = getDays(0)[1]
+const NOON = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 12).toISOString()
+const HALF_PAST = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 12, 30).toISOString()
+const tomorrowName = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(tomorrow)
+
+const answer = (status, body) => ({ ok: status < 400, status, json: async () => body })
+const slotsAnswer = (...times) =>
+  answer(200, { status: 'success', data: times.length ? { [dayKey(tomorrow)]: times.map((start) => ({ start })) } : {} })
+
+// Cal's API: the free times (one answer per request, the last one repeats) and the booking
+function fakeCal({ slots = [slotsAnswer(NOON, HALF_PAST)], booking = answer(201, { status: 'success', data: {} }) } = {}) {
+  let asked = 0
+  global.fetch = jest.fn(async (url) => {
+    if (url.includes('/slots?')) return slots[Math.min(asked++, slots.length - 1)]
+    if (booking instanceof Error) throw booking
+    return booking
+  })
+}
+const bookingRequests = () => fetch.mock.calls.filter(([url]) => url.endsWith('/bookings'))
 
 // jsdom 16 knows <dialog> but none of its methods: just what the browser does that matters here
 beforeAll(() => {
@@ -20,23 +40,12 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
-  process.env.REACT_APP_CONTACT_ENDPOINT = ENDPOINT
-  process.env.REACT_APP_TURNSTILE_SITE_KEY = 'site-key'
-  // The widget passes right away and hands over a token
-  window.turnstile = {
-    render: jest.fn((container, options) => {
-      options.callback('token-1')
-      return 'widget'
-    }),
-    remove: jest.fn(),
-  }
-  global.fetch = jest.fn()
+  process.env.REACT_APP_CAL_EVENT = 'oscar/chat'
+  fakeCal()
 })
 
 afterEach(() => {
-  delete process.env.REACT_APP_CONTACT_ENDPOINT
-  delete process.env.REACT_APP_TURNSTILE_SITE_KEY
-  delete window.turnstile
+  delete process.env.REACT_APP_CAL_EVENT
   delete global.fetch
   delete navigator.clipboard
   delete document.execCommand
@@ -59,17 +68,22 @@ const contactButton = () => screen.getByRole('button', { name: 'Contact Me' })
 async function openContact() {
   render(<ContactHarness />)
   userEvent.click(contactButton())
-  await waitFor(() => expect(window.turnstile.render).toHaveBeenCalled())
-  return screen.getByRole('dialog', { name: "Let's talk!" })
+  const dialog = screen.getByRole('dialog', { name: "Let's talk!" })
+  await waitFor(() => expect(within(dialog).getByRole('group', { name: 'Days' })).toHaveAttribute('aria-busy', 'false'))
+  return dialog
 }
 
-function fillIn(dialog, { name = 'Ana', email = 'ana@example.com', message = ' Hi Oscar! ' } = {}) {
-  if (name) userEvent.type(within(dialog).getByLabelText('Name'), name)
-  if (email) userEvent.type(within(dialog).getByLabelText('Email'), email)
-  if (message) userEvent.type(within(dialog).getByLabelText('Message'), message)
+async function pickNoon(dialog) {
+  userEvent.click(within(dialog).getByRole('button', { name: tomorrowName }))
+  userEvent.click(within(dialog).getByRole('button', { name: /^12:00/ }))
 }
 
-const send = (dialog) => userEvent.click(within(dialog).getByRole('button', { name: 'Send message' }))
+function fillIn(dialog, { name = ' Ana ', email = 'ana@example.com' } = {}) {
+  userEvent.type(within(dialog).getByLabelText('Name'), name)
+  userEvent.type(within(dialog).getByLabelText('Email'), email)
+}
+
+const book = (dialog) => userEvent.click(within(dialog).getByRole('button', { name: 'Book the call' }))
 
 test('the contact button opens a modal dialog and moves the focus into it', async () => {
   render(<ContactHarness />)
@@ -83,7 +97,7 @@ test('the contact button opens a modal dialog and moves the focus into it', asyn
   expect(within(dialog).getByRole('heading', { level: 2, name: "Let's talk!" })).toHaveFocus()
   expect(contactButton()).toHaveAttribute('aria-expanded', 'true')
   expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument()
-  await waitFor(() => expect(window.turnstile.render).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
 })
 
 test('each opening of the dialog is counted, with where it was opened from', async () => {
@@ -98,13 +112,13 @@ test('each opening of the dialog is counted, with where it was opened from', asy
       url: '/contact', title: 'Contact', website: 'id',
     })
     expect(window.umami.track).toHaveBeenLastCalledWith('contact-open', { from: 'nav' })
-    await waitFor(() => expect(window.turnstile.render).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
 
     userEvent.click(screen.getByRole('button', { name: 'Close' }))
     userEvent.click(screen.getByRole('button', { name: /^let's\stalk!$/i }))
     expect(window.umami.track).toHaveBeenLastCalledWith('contact-open', { from: 'cta' })
     expect(window.umami.track).toHaveBeenCalledTimes(4)
-    await waitFor(() => expect(window.turnstile.render).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
   } finally {
     delete window.umami
   }
@@ -118,7 +132,6 @@ test('Close shuts the dialog and gives the focus back to the contact button', as
   expect(dialog).not.toHaveAttribute('open')
   expect(contactButton()).toHaveFocus()
   expect(contactButton()).toHaveAttribute('aria-expanded', 'false')
-  expect(window.turnstile.remove).toHaveBeenCalledWith('widget')
 })
 
 test('closing it the browser way (Esc) also gives the focus back', async () => {
@@ -137,116 +150,143 @@ test('"Let\'s talk!" in the text opens the dialog too, and gets the focus back',
 
   userEvent.click(cta)
   const dialog = screen.getByRole('dialog', { name: "Let's talk!" })
-  await waitFor(() => expect(window.turnstile.render).toHaveBeenCalled())
+  await waitFor(() => expect(fetch).toHaveBeenCalled())
   userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
 
   expect(cta).toHaveFocus()
 })
 
-test('sending an empty form shows an error for each field and focuses the first one', async () => {
+test('shows the e-mail and LinkedIn, and no fields until a time is picked', async () => {
   const dialog = await openContact()
 
-  send(dialog)
-
-  const name = within(dialog).getByLabelText('Name')
-  expect(name).toHaveFocus()
-  expect(name).toHaveAttribute('aria-invalid', 'true')
-  expect(name).toHaveAccessibleDescription('Please tell me your name.')
-  expect(within(dialog).getByLabelText('Email')).toHaveAccessibleDescription('Please enter your email so I can reply.')
-  expect(within(dialog).getByLabelText('Message')).toHaveAccessibleDescription('Please write a message.')
-  expect(fetch).not.toHaveBeenCalled()
+  expect(within(dialog).getByRole('link', { name: 'oscar@take-me.jp' })).toHaveAttribute('href', 'mailto:oscar@take-me.jp')
+  expect(within(dialog).getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument()
+  expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument()
 })
 
-test('an error goes away as soon as the field is fixed', async () => {
+test('offers the days with free times, and the times of the one you pick', async () => {
   const dialog = await openContact()
-  send(dialog)
-  const name = within(dialog).getByLabelText('Name')
+  const days = within(within(dialog).getByRole('group', { name: 'Days' })).getAllByRole('button')
+  expect(days).toHaveLength(7)
+  expect(days.filter((day) => !day.disabled)).toHaveLength(1)
 
-  userEvent.type(name, 'Ana')
+  userEvent.click(within(dialog).getByRole('button', { name: tomorrowName }))
 
-  expect(name).not.toHaveAttribute('aria-invalid')
-  expect(within(dialog).queryByText('Please tell me your name.')).not.toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: tomorrowName })).toHaveAttribute('aria-pressed', 'true')
+  expect(within(within(dialog).getByRole('group', { name: 'Times' })).getAllByRole('button')).toHaveLength(2)
+  const url = new URL(fetch.mock.calls[0][0])
+  expect(Object.fromEntries(url.searchParams)).toMatchObject({ username: 'oscar', eventTypeSlug: 'chat', duration: '30' })
 })
 
-test('flags an email that does not look like one', async () => {
+test('the arrows change the week, never before this one', async () => {
   const dialog = await openContact()
-  fillIn(dialog, { email: 'ana@example' })
+  userEvent.click(within(dialog).getByRole('button', { name: 'Previous week' }))
+  expect(fetch).toHaveBeenCalledTimes(1)
 
-  send(dialog)
+  userEvent.click(within(dialog).getByRole('button', { name: 'Next week' }))
 
-  const email = within(dialog).getByLabelText('Email')
-  expect(email).toHaveFocus()
-  expect(email).toHaveAccessibleDescription("That email doesn't look right. It should look like name@example.com.")
-  expect(fetch).not.toHaveBeenCalled()
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
+  expect(new URL(fetch.mock.calls[1][0]).searchParams.get('start')).toBe(getDays(1)[0].toISOString())
+  expect(await within(dialog).findByText('Nothing free this week, please try the next one.')).toBeInTheDocument()
 })
 
-test('sends the message with the Turnstile token and announces that it went through', async () => {
-  fetch.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) })
+test('books the time with a name and an e-mail, and says so', async () => {
+  window.umami = { track: jest.fn() }
+  try {
+    const dialog = await openContact()
+    await pickNoon(dialog)
+    fillIn(dialog)
+
+    book(dialog)
+
+    expect(await within(dialog).findByRole('heading', { name: 'Your call is booked!' })).toHaveFocus()
+    expect(within(dialog).getByText('ana@example.com')).toBeInTheDocument()
+    expect(bookingRequests()).toHaveLength(1)
+    expect(JSON.parse(bookingRequests()[0][1].body)).toEqual({
+      username: 'oscar',
+      eventTypeSlug: 'chat',
+      start: NOON,
+      lengthInMinutes: 30,
+      attendee: { name: 'Ana', email: 'ana@example.com', timeZone: expect.any(String), language: 'en' },
+    })
+    expect(window.umami.track).toHaveBeenLastCalledWith('call-booked', undefined)
+  } finally {
+    delete window.umami
+  }
+})
+
+test('does not book without a name and a valid e-mail', async () => {
   const dialog = await openContact()
+  await pickNoon(dialog)
+  userEvent.type(within(dialog).getByLabelText('Email'), 'ana@example')
+
+  book(dialog)
+
+  expect(within(dialog).getByLabelText('Name')).toHaveFocus()
+  expect(within(dialog).getByLabelText('Name')).toHaveAccessibleDescription('Please tell me your name.')
+  expect(within(dialog).getByLabelText('Email')).toHaveAccessibleDescription(/doesn't look right/)
+  expect(bookingRequests()).toHaveLength(0)
+
+  userEvent.type(within(dialog).getByLabelText('Name'), 'Ana')
+  expect(within(dialog).getByLabelText('Name')).not.toHaveAttribute('aria-invalid')
+})
+
+test('Change goes back to the times, with the focus on the one picked before', async () => {
+  const dialog = await openContact()
+  await pickNoon(dialog)
+
+  userEvent.click(within(dialog).getByRole('button', { name: 'Change' }))
+
+  expect(within(dialog).getByRole('button', { name: /^12:00/ })).toHaveFocus()
+})
+
+test('when someone took the time meanwhile, it goes back to the ones left', async () => {
+  fakeCal({ slots: [slotsAnswer(NOON, HALF_PAST), slotsAnswer(HALF_PAST)], booking: answer(400, { status: 'error' }) })
+  const dialog = await openContact()
+  await pickNoon(dialog)
   fillIn(dialog)
 
-  send(dialog)
+  book(dialog)
 
-  await waitFor(() =>
-    expect(within(dialog).getByRole('status')).toHaveTextContent("Thanks, Ana! I'll get back to you at ana@example.com soon.")
-  )
-  expect(within(dialog).getByRole('heading', { name: 'Message sent!' })).toHaveFocus()
-  expect(within(dialog).queryByRole('button', { name: 'Send message' })).not.toBeInTheDocument()
-  expect(fetch).toHaveBeenCalledWith(ENDPOINT, expect.objectContaining({ method: 'POST' }))
-  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
-    name: 'Ana',
-    email: 'ana@example.com',
-    message: 'Hi Oscar!',
-    language: 'en',
-    'cf-turnstile-response': 'token-1',
-  })
+  await waitFor(() => expect(within(dialog).getByRole('alert')).toHaveTextContent('That time was just taken.'))
+  expect(within(dialog).queryByRole('button', { name: /^12:00/ })).not.toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: /^12:30/ })).toBeInTheDocument()
 })
 
-test('after a message was sent, the next time the dialog opens there is an empty form', async () => {
-  fetch.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) })
+test('a booking Cal rejects for another reason offers its page', async () => {
+  fakeCal({ booking: answer(400, { status: 'error' }) })
   const dialog = await openContact()
+  await pickNoon(dialog)
   fillIn(dialog)
-  send(dialog)
-  await within(dialog).findByRole('heading', { name: 'Message sent!' })
 
-  userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+  book(dialog)
+
+  await waitFor(() => expect(within(dialog).getByRole('alert')).toHaveTextContent("the call couldn't be booked"))
+  expect(within(dialog).getByRole('link', { name: 'on Cal.com' })).toHaveAttribute('href', 'https://cal.com/oscar/chat')
+  expect(within(dialog).getByLabelText('Email')).toHaveValue('ana@example.com')
+})
+
+test('without an answer it does not claim that the booking failed', async () => {
+  fakeCal({ booking: new TypeError('network') })
+  const dialog = await openContact()
+  await pickNoon(dialog)
+  fillIn(dialog)
+
+  book(dialog)
+
+  await waitFor(() => expect(within(dialog).getByRole('alert')).toHaveTextContent('the invitation may already be there'))
+})
+
+test('when the times cannot be loaded it links to Cal, and can try again', async () => {
+  fakeCal({ slots: [answer(500, {}), slotsAnswer(NOON)] })
+  render(<ContactHarness />)
   userEvent.click(contactButton())
-  await waitFor(() => expect(window.turnstile.render).toHaveBeenCalledTimes(2))
+  const dialog = screen.getByRole('dialog', { name: "Let's talk!" })
 
-  expect(within(dialog).queryByRole('heading', { name: 'Message sent!' })).not.toBeInTheDocument()
-  expect(within(dialog).getByRole('status')).toHaveTextContent('')
-  expect(within(dialog).getByLabelText('Name')).toHaveValue('')
-})
+  expect(await within(dialog).findByRole('link', { name: 'on Cal.com' })).toBeInTheDocument()
+  userEvent.click(within(dialog).getByRole('button', { name: 'Try again' }))
 
-test('when sending fails the form stays, with an alert that offers the e-mail', async () => {
-  fetch.mockResolvedValue({ ok: false, status: 502, json: async () => ({ ok: false, error: 'send' }) })
-  const dialog = await openContact()
-  fillIn(dialog)
-
-  send(dialog)
-
-  await waitFor(() =>
-    expect(within(dialog).getByRole('alert')).toHaveTextContent("Sorry, your message couldn't be sent.")
-  )
-  expect(within(within(dialog).getByRole('alert')).getByRole('link', { name: 'oscar@take-me.jp' })).toHaveAttribute(
-    'href',
-    'mailto:oscar@take-me.jp'
-  )
-  expect(within(dialog).getByLabelText('Name')).toHaveValue('Ana')
-  // The token was used: a new widget brings a new one for the next try
-  await waitFor(() => expect(window.turnstile.render).toHaveBeenCalledTimes(2))
-  expect(window.turnstile.remove).toHaveBeenCalledWith('widget')
-})
-
-test('asks to wait while the security check is still running', async () => {
-  window.turnstile.render = jest.fn(() => 'widget')
-  const dialog = await openContact()
-  fillIn(dialog)
-
-  send(dialog)
-
-  expect(within(dialog).getByRole('alert')).toHaveTextContent("The security check isn't done yet.")
-  expect(fetch).not.toHaveBeenCalled()
+  await waitFor(() => expect(within(dialog).getByRole('button', { name: tomorrowName })).toBeEnabled())
 })
 
 test('the button next to the e-mail copies it, and says so', async () => {
@@ -291,7 +331,7 @@ test('says so when the e-mail could not be copied', async () => {
   expect(await within(dialog).findByText("Couldn't copy")).toBeInTheDocument()
 })
 
-test('the language can be switched without leaving the dialog', async () => {
+test('the language can be switched without losing the time picked or what was typed', async () => {
   render(
     <LanguageProvider>
       <ContactHarness />
@@ -299,33 +339,30 @@ test('the language can be switched without leaving the dialog', async () => {
   )
   userEvent.click(contactButton())
   const dialog = screen.getByRole('dialog', { name: "Let's talk!" })
-  await waitFor(() => expect(window.turnstile.render).toHaveBeenCalled())
+  await waitFor(() => expect(within(dialog).getByRole('button', { name: tomorrowName })).toBeEnabled())
+  await pickNoon(dialog)
   userEvent.type(within(dialog).getByLabelText('Name'), 'Ana')
 
   userEvent.click(within(dialog).getByRole('button', { name: '日本語で表示' }))
 
-  expect(dialog).toHaveAttribute('open')
   expect(screen.getByRole('dialog', { name: /お気軽に/ })).toBe(dialog)
   expect(within(dialog).getByRole('button', { name: 'View in English' })).toHaveFocus()
-  // What was typed stays, and Turnstile comes back in Japanese
   expect(within(dialog).getByLabelText('お名前')).toHaveValue('Ana')
-  await waitFor(() => expect(window.turnstile.render).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ language: 'ja' })))
 })
 
-test('without an endpoint or a Turnstile key it shows the e-mail and LinkedIn instead', () => {
-  delete process.env.REACT_APP_CONTACT_ENDPOINT
+test('without a Cal event in the build it shows just the e-mail and LinkedIn', () => {
+  delete process.env.REACT_APP_CAL_EVENT
   render(<ContactHarness />)
 
   userEvent.click(contactButton())
 
   const dialog = screen.getByRole('dialog', { name: "Let's talk!" })
-  expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument()
-  expect(within(dialog).getByRole('link', { name: 'oscar@take-me.jp' })).toHaveAttribute('href', 'mailto:oscar@take-me.jp')
-  expect(within(dialog).getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument()
-  expect(window.turnstile.render).not.toHaveBeenCalled()
+  expect(within(dialog).getByRole('link', { name: 'oscar@take-me.jp' })).toBeInTheDocument()
+  expect(within(dialog).queryByRole('heading', { name: 'Book a quick call' })).not.toBeInTheDocument()
+  expect(fetch).not.toHaveBeenCalled()
 })
 
-test('under the form, a link opens the journey timeline in a new tab', async () => {
+test('a link opens the journey timeline in a new tab', async () => {
   const dialog = await openContact()
   const link = within(dialog).getByRole('link', { name: 'journey timeline' })
   expect(link).toHaveAttribute('href', '/journey')

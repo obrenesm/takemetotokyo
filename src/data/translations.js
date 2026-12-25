@@ -45,8 +45,10 @@ export const translations = {
       title: "Let's talk!",
       // The button that closes the dialog (it's drawn as an X)
       close: 'Close',
-      // Under the form, {email}, {linkedin} and {journey} are links ({journey} says journeyLink)
-      elsewhere: 'You can also email me at {email} or find me on {linkedin}. If you want to know more about my background, check out my {journey}.',
+      // Under the title (the same sentence as the end of /journey)
+      intro: "Have a project or opportunity in mind? I'd love to hear about it.",
+      // Under the e-mail, {linkedin} and {journey} are links ({journey} says journeyLink)
+      elsewhere: 'You can also find me on {linkedin}. If you want to know more about my background, check out my {journey}.',
       journeyLink: 'journey timeline',
       // The small button next to the e-mail, and what it says for a moment after a click
       copy: {
@@ -54,31 +56,39 @@ export const translations = {
         copied: 'Copied!',
         failed: "Couldn't copy",
       },
-      form: {
-        // Above the fields (the same sentence as the end of /journey)
-        intro: "Have a project or opportunity in mind? I'd love to hear about it.",
+      // Booking a call through Cal.com (components/contactme/BookCall.js), {link} says calLink
+      call: {
+        title: 'Book a quick call',
+        about: "{minutes} minutes, by video. Pick a day and a time, and you'll get the invitation by email.",
+        days: 'Days',
+        times: 'Times',
+        previousWeek: 'Previous week',
+        nextWeek: 'Next week',
+        nothingFree: 'Nothing free this week, please try the next one.',
+        timeZone: 'Your time zone: {timeZone}',
+        loadFailed: "The available times couldn't be loaded. You can also book {link}.",
+        retry: 'Try again',
+        calLink: 'on Cal.com',
+        change: 'Change',
         name: 'Name',
         email: 'Email',
-        message: 'Message',
-        submit: 'Send message',
-        sending: 'Sending…',
+        submit: 'Book the call',
+        booking: 'Booking…',
         errors: {
-          nameRequired: 'Please tell me your name.',
-          emailRequired: 'Please enter your email so I can reply.',
-          emailInvalid: "That email doesn't look right. It should look like name@example.com.",
-          messageRequired: 'Please write a message.',
-          tooLong: 'Please keep it under {max} characters.',
+          name: { required: 'Please tell me your name.' },
+          email: {
+            required: 'Please enter your email to get the invitation.',
+            invalid: "That email doesn't look right. It should look like name@example.com.",
+          },
         },
-        // Shown above the button, {email} is a link
         alerts: {
-          verifying: "The security check isn't done yet. Give it a moment (or tick its box) and send again.",
-          verification: "The security check didn't go through. It's running again, please send once more in a moment.",
-          unavailable: "The security check couldn't load, so the form can't be sent right now. Please email me at {email} instead.",
-          failed: "Sorry, your message couldn't be sent. Please try again in a moment, or email me at {email}.",
+          taken: 'That time was just taken. Please pick another one.',
+          rejected: "Sorry, the call couldn't be booked. Please try again in a moment, or book {link}.",
+          unknown: "I couldn't confirm the booking. Before trying again, please check your email: the invitation may already be there.",
         },
-        sent: {
-          title: 'Message sent!',
-          text: "Thanks, {name}! I'll get back to you at {email} soon.",
+        booked: {
+          title: 'Your call is booked!',
+          text: '{day}, {time}. The invitation with the video link is on its way to {email}.',
         },
       },
       // At the bottom of the dialog, {link} says creditsLink and opens /credits. The link text has
@@ -321,36 +331,46 @@ export const translations = {
       // ​ (zero-width space) lets the title wrap between the two words on narrow screens
       title: 'お気軽に​ご連絡ください',
       close: '閉じる',
-      elsewhere: '{email}へのメールや、{linkedin}からもご連絡いただけます。これまでの歩みは{journey}でご覧いただけます。',
+      intro: 'プロジェクトやお仕事のお話があれば、ぜひお聞かせください。',
+      elsewhere: '{linkedin}からもご連絡いただけます。これまでの歩みは{journey}でご覧いただけます。',
       journeyLink: 'タイムライン',
       copy: {
         label: 'メールアドレスをコピー',
         copied: 'コピーしました',
         failed: 'コピーできませんでした',
       },
-      form: {
-        intro: 'プロジェクトやお仕事のお話があれば、ぜひお聞かせください。',
+      call: {
+        title: '短い通話を予約する',
+        about: 'ビデオ通話で{minutes}分ほど。日時を選ぶと、招待メールが届きます。',
+        days: '日付',
+        times: '時間',
+        previousWeek: '前の週',
+        nextWeek: '次の週',
+        nothingFree: 'この週は空きがありません。次の週をご覧ください。',
+        timeZone: 'お使いのタイムゾーン：{timeZone}',
+        loadFailed: '空き時間を読み込めませんでした。{link}からもご予約いただけます。',
+        retry: 'もう一度試す',
+        calLink: 'Cal.com',
+        change: '変更',
         name: 'お名前',
         email: 'メールアドレス',
-        message: 'メッセージ',
-        submit: '送信する',
-        sending: '送信中…',
+        submit: '予約する',
+        booking: '予約中…',
         errors: {
-          nameRequired: 'お名前を入力してください。',
-          emailRequired: '返信先のメールアドレスを入力してください。',
-          emailInvalid: 'メールアドレスの形式をご確認ください（例：name@example.com）。',
-          messageRequired: 'メッセージを入力してください。',
-          tooLong: '{max}文字以内で入力してください。',
+          name: { required: 'お名前を入力してください。' },
+          email: {
+            required: '招待メールの送り先を入力してください。',
+            invalid: 'メールアドレスの形式をご確認ください（例：name@example.com）。',
+          },
         },
         alerts: {
-          verifying: 'セキュリティチェックがまだ完了していません。少し待つか、チェックボックスを押してから、もう一度送信してください。',
-          verification: 'セキュリティチェックを通過できませんでした。チェックをやり直していますので、少し待ってからもう一度送信してください。',
-          unavailable: 'セキュリティチェックを読み込めなかったため、現在フォームから送信できません。お手数ですが、{email}までメールでご連絡ください。',
-          failed: '申し訳ありません、メッセージを送信できませんでした。少し時間をおいてもう一度お試しいただくか、{email}までメールでご連絡ください。',
+          taken: 'その時間は先に予約が入ってしまいました。別の時間をお選びください。',
+          rejected: '申し訳ありません、予約できませんでした。少し時間をおいてもう一度お試しいただくか、{link}からご予約ください。',
+          unknown: '予約を確認できませんでした。招待メールが届いている場合がありますので、もう一度お試しいただく前にメールをご確認ください。',
         },
-        sent: {
-          title: '送信しました！',
-          text: '{name}さん、ありがとうございます！{email}宛てに、近いうちにお返事します。',
+        booked: {
+          title: '予約が完了しました！',
+          text: '{day} {time}。ビデオ通話のリンクが入った招待メールを{email}宛てにお送りします。',
         },
       },
       creditsDisclaimer: 'このサイトでは、クリエイティブ・コモンズ・ライセンスの素材を使用・改変しています。作者や変更内容は、{link}でご覧いただけます。',
