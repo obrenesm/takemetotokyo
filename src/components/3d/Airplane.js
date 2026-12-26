@@ -24,7 +24,7 @@ export function Airplane({props, position, loopRef, rollRef}) {
 
   useEffect(() => {
     if (!!group){
-      gsap.to(propeller.current.rotation, { duration: 0.5, 
+      const spin = gsap.to(propeller.current.rotation, { duration: 0.5, 
         y: 3.1, repeat: -1, ease: "none"
       })
 
@@ -43,6 +43,12 @@ export function Airplane({props, position, loopRef, rollRef}) {
                                     z: 0,
                                     ease: "sine.in"
                                   })
+
+      // The credits page takes the airplane away and brings it back to show the original
+      return () => {
+        spin.kill()
+        tl.kill()
+      }
     }
   },[])
 
