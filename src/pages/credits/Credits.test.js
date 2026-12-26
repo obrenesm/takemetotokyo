@@ -24,13 +24,13 @@ const point = (type, node, pointerType) => {
   fireEvent(node, event);
 };
 
-const airplaneChanges = () => screen.getByRole('button', { name: /modified the colors/i });
-const planetChanges = () => screen.getByRole('button', { name: /updated the shape/i });
+const seeAirplane = () => screen.getByRole('button', { name: 'See original: Airplane' });
+const seePlanet = () => screen.getByRole('button', { name: 'See original: Planet Earth' });
 
 beforeEach(() => {
   // React warns about the lowercase three.js elements, which are only meant for the Canvas
   jest.spyOn(console, 'error').mockImplementation(() => {});
-  localStorage.setItem('language', 'en');
+  localStorage.setItem('take-me.language', 'en');
   render(<LanguageProvider><Credits /></LanguageProvider>);
 });
 
@@ -39,21 +39,21 @@ afterEach(() => {
   localStorage.clear();
 });
 
-test('pointing at the changes shows the original model until the mouse leaves', () => {
+test('pointing at the button shows the original model until the mouse leaves', () => {
   expect(screen.getByTestId('planet')).toHaveTextContent('mine');
 
-  point('pointerOver', planetChanges(), 'mouse');
+  point('pointerOver', seePlanet(), 'mouse');
   expect(screen.getByTestId('planet')).toHaveTextContent('original');
   expect(screen.getByTestId('airplane')).toHaveTextContent('mine');
-  expect(screen.getByText('Original')).toBeInTheDocument();
+  expect(seePlanet()).toHaveAttribute('aria-pressed', 'true');
 
   // A click while hovering doesn't hide it
-  fireEvent.click(planetChanges(), { detail: 1 });
+  fireEvent.click(seePlanet(), { detail: 1 });
   expect(screen.getByTestId('planet')).toHaveTextContent('original');
 
-  point('pointerOut', planetChanges(), 'mouse');
+  point('pointerOut', seePlanet(), 'mouse');
   expect(screen.getByTestId('planet')).toHaveTextContent('mine');
-  expect(screen.queryByText('Original')).not.toBeInTheDocument();
+  expect(seePlanet()).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a tap shows the original and another one hides it', () => {
@@ -63,19 +63,19 @@ test('a tap shows the original and another one hides it', () => {
     fireEvent.click(node, { detail: 1 });
   };
 
-  tap(airplaneChanges());
+  tap(seeAirplane());
   expect(screen.getByTestId('airplane')).toHaveTextContent('original');
-  tap(planetChanges());
+  tap(seePlanet());
   expect(screen.getByTestId('airplane')).toHaveTextContent('mine');
   expect(screen.getByTestId('planet')).toHaveTextContent('original');
-  tap(planetChanges());
+  tap(seePlanet());
   expect(screen.getByTestId('planet')).toHaveTextContent('mine');
 });
 
-test('the keyboard shows the original too, and leaving the text hides it', () => {
-  airplaneChanges().focus();
+test('the keyboard shows the original too, and leaving the button hides it', () => {
+  seeAirplane().focus();
   userEvent.keyboard('{enter}');
-  expect(airplaneChanges()).toHaveAttribute('aria-pressed', 'true');
+  expect(seeAirplane()).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByTestId('airplane')).toHaveTextContent('original');
 
   userEvent.tab();

@@ -9,9 +9,9 @@ import { useLanguage } from './../../providers/languageProvider'
 
 import './Credits.scss';
 
-// What I changed in a model. While it's pointed at, or after a tap or Enter, the model turns into the
-// original. original: the model showing its original now ('airplane', 'planet' or null)
-function Changes({ model, original, setOriginal }) {
+// Turns a model into the original while the mouse is over the button, or after a tap or Enter on it.
+// original: the model showing its original now ('airplane', 'planet' or null)
+function SeeOriginal({ model, original, setOriginal }) {
     const { t } = useLanguage()
     const usingMouse = useRef(false)
     const active = original === model
@@ -19,30 +19,28 @@ function Changes({ model, original, setOriginal }) {
     const hide = () => setOriginal((current) => (current === model ? null : current))
 
     return (
-        <p>
-            <button
-                type='button'
-                className='changes'
-                aria-pressed={active}
-                aria-describedby='show-original'
-                onPointerEnter={(e) => {
-                    usingMouse.current = e.pointerType === 'mouse'
-                    if (usingMouse.current) setOriginal(model)
-                }}
-                onPointerLeave={(e) => {
-                    if (e.pointerType === 'mouse') hide()
-                    usingMouse.current = false
-                }}
-                // Hovering already shows it: a mouse click would only hide it again (detail is 0 for the keyboard)
-                onClick={(e) => {
-                    if (usingMouse.current && e.detail > 0) return
-                    setOriginal(active ? null : model)
-                }}
-                onBlur={hide}
-            >
-                {t(`credits.${model}.changes`)}
-            </button>
-        </p>
+        <button
+            type='button'
+            className='see-original'
+            aria-pressed={active}
+            aria-label={`${t('credits.seeOriginal')}: ${t(`credits.${model}.name`)}`}
+            onPointerEnter={(e) => {
+                usingMouse.current = e.pointerType === 'mouse'
+                if (usingMouse.current) setOriginal(model)
+            }}
+            onPointerLeave={(e) => {
+                if (e.pointerType === 'mouse') hide()
+                usingMouse.current = false
+            }}
+            // Hovering already shows it: a mouse click would only hide it again (detail is 0 for the keyboard)
+            onClick={(e) => {
+                if (usingMouse.current && e.detail > 0) return
+                setOriginal(active ? null : model)
+            }}
+            onBlur={hide}
+        >
+            {t('credits.seeOriginal')}
+        </button>
     )
 }
 
@@ -62,7 +60,8 @@ function CreditsTexts({ original, setOriginal }) {
                     <h3>{t('credits.airplane.name')}</h3>
                     <a href='https://skfb.ly/o7IGr' target="_blank" rel="noreferrer">{t('credits.airplane.author')}</a>
                     <a className='license' href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noreferrer">CC BY 4.0</a>
-                    <Changes model='airplane' original={original} setOriginal={setOriginal} />
+                    <p>{t('credits.airplane.changes')}</p>
+                    <SeeOriginal model='airplane' original={original} setOriginal={setOriginal} />
                 </div>
             </div>
             <div className='grid planet'>
@@ -70,11 +69,10 @@ function CreditsTexts({ original, setOriginal }) {
                     <h3>{t('credits.planet.name')}</h3>
                     <a href='https://skfb.ly/6YERJ' target="_blank" rel="noreferrer">{t('credits.planet.author')}</a>
                     <a className='license' href='https://creativecommons.org/licenses/by-nc/4.0/' target="_blank" rel="noreferrer">CC BY-NC 4.0</a>
-                    <Changes model='planet' original={original} setOriginal={setOriginal} />
+                    <p>{t('credits.planet.changes')}</p>
+                    <SeeOriginal model='planet' original={original} setOriginal={setOriginal} />
                 </div>
             </div>
-            <span id='show-original' hidden>{t('credits.showOriginal')}</span>
-            {original && <span className={`original-label of-${original}`} aria-hidden='true'>{t('credits.original')}</span>}
         </>
     )
 }
