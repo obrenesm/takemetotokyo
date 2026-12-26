@@ -58,8 +58,9 @@ function CreditsTexts({ original, setOriginal }) {
                 </div>
                 <div className='right'>
                     <h3>{t('credits.airplane.name')}</h3>
+                    {/* The model's page on Sketchfab, which has its license too */}
                     <a href='https://skfb.ly/o7IGr' target="_blank" rel="noreferrer">{t('credits.airplane.author')}</a>
-                    <a className='license' href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noreferrer">CC BY 4.0</a>
+                    <span className='license'>CC BY 4.0</span>
                     <p>{t('credits.airplane.changes')}</p>
                     <SeeOriginal model='airplane' original={original} setOriginal={setOriginal} />
                 </div>
@@ -68,7 +69,7 @@ function CreditsTexts({ original, setOriginal }) {
                 <div className='left'>
                     <h3>{t('credits.planet.name')}</h3>
                     <a href='https://skfb.ly/6YERJ' target="_blank" rel="noreferrer">{t('credits.planet.author')}</a>
-                    <a className='license' href='https://creativecommons.org/licenses/by-nc/4.0/' target="_blank" rel="noreferrer">CC BY-NC 4.0</a>
+                    <span className='license'>CC BY-NC 4.0</span>
                     <p>{t('credits.planet.changes')}</p>
                     <SeeOriginal model='planet' original={original} setOriginal={setOriginal} />
                 </div>

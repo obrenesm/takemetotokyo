@@ -82,7 +82,9 @@ test('the keyboard shows the original too, and leaving the button hides it', () 
   expect(screen.getByTestId('airplane')).toHaveTextContent('mine');
 });
 
-test('each model links to its own license', () => {
-  expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
-  expect(screen.getByRole('link', { name: 'CC BY-NC 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc/4.0/');
+test('each model says its license and links to its page on Sketchfab', () => {
+  expect(screen.getByText('CC BY 4.0')).toBeInTheDocument();
+  expect(screen.getByText('CC BY-NC 4.0')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'by mizda3d' })).toHaveAttribute('href', 'https://skfb.ly/o7IGr');
+  expect(screen.getByRole('link', { name: 'by BamPistache' })).toHaveAttribute('href', 'https://skfb.ly/6YERJ');
 });
